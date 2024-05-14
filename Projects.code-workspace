@@ -1,0 +1,94 @@
+{
+	"folders": [
+		{
+			"path": "."
+		},
+		{
+			"name": "Demo2",
+			"path": "Demo2"
+		},
+		{
+			"name": "Libraries",
+			"path": "Libraries"
+		},
+		{
+			"name": "Practice",
+			"path": "Practice"
+		},
+		{
+			"name": "Week2",
+			"path": "Week2"
+		},
+		{
+			"name": "Buttons",
+			"path": "Buttons"
+		},
+		{
+			"name": "Pointers",
+			"path": "Pointers"
+		},
+		{
+			"name": "Interupts",
+			"path": "Interupts"
+		},
+		{
+			"name": "ButtonLabraries",
+			"path": "ButtonLabraries"
+		},
+		{
+			"name": "PointerSample",
+			"path": "PointerSample"
+		},
+		{
+			"name": "PointerPractice1",
+			"path": "PointerPractice1"
+		},
+		{
+			"name": "MacrosSample",
+			"path": "MacrosSample"
+		},
+		{
+			"name": "Sample_Potentiometer",
+			"path": "Sample_Potentiometer"
+		},
+		{
+			"name": "Sample_Display",
+			"path": "Sample_Display"
+		},
+		{
+			"name": "3.1",
+			"path": "3.1"
+		},
+		{
+			"name": "3.02",
+			"path": "3.02"
+		},
+		{
+			"name": "StructCarDemo",
+			"path": "StructCarDemo"
+		},
+		{
+			"name": "Buzzer",
+			"path": "Buzzer"
+		},
+		{
+			"name": "Timer",
+			"path": "Timer"
+		},
+		{
+			"name": "Synthesizer",
+			"path": "Synthesizer"
+		},
+		{
+			"name": "Read_Input_From_Buttons_With_Macros",
+			"path": "Read_Input_From_Buttons_With_Macros"
+		}
+	],
+	"settings": {
+		"files.associations": {
+			"cs50": "bat",
+			"usart.h": "c",
+			"delay.h": "c"
+		}
+	}
+}

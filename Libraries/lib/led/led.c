@@ -1,6 +1,7 @@
 #include <util/delay.h>
 #include <avr/io.h>
 
+
 #define NUMBER_OF_LEDS 4 //Define is a "preprocessor directive". It ensures that every NUMBER_OF_LEDS will be replaced by 4 in the following code
 
 void enableLed ( int lednumber ) //C has no classes; functions can be included directly in the .c file.
