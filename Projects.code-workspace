@@ -82,6 +82,14 @@
 		{
 			"name": "Read_Input_From_Buttons_With_Macros",
 			"path": "Read_Input_From_Buttons_With_Macros"
+		},
+		{
+			"name": "pointerPractice_1",
+			"path": "pointerPractice_1"
+		},
+		{
+			"name": "pointerPract_2",
+			"path": "pointerPract_2"
 		}
 	],
 	"settings": {
