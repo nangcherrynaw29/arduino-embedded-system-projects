@@ -90,6 +90,10 @@
 		{
 			"name": "pointerPract_2",
 			"path": "pointerPract_2"
+		},
+		{
+			"name": "stringPract_3",
+			"path": "stringPract_3"
 		}
 	],
 	"settings": {
