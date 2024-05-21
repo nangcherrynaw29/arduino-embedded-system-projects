@@ -71,3 +71,34 @@ void writeNumberAndWait(int number, int delay) {
     _delay_ms(5);
   }
 }
+
+
+
+const uint8_t CHAR_MAP[] = {
+  // A      B      C      D      E      F      G      H      I      J      K      L      M      N      O
+  0xFC, 0xF8, 0xFC, 0xF8, 0xFC, 0xFC, 0xFC, 0x88, 0x84, 0x82, 0x8C, 0xFC, 0xFC, 0xFC, 0x78,
+  // P      Q      R      S      T      U      V      W      X      Y      Z
+  0xFC, 0xFC, 0xFC, 0x48, 0x80, 0xFC, 0xF0, 0x84, 0xC4, 0x8C, 0x94
+};
+
+void writeCharToSegment(uint8_t segment, char character) {
+  cbi(PORTD, LATCH_DIO);
+  shift(CHAR_MAP[character],MSBFIRST);
+  shift(SEGMENT_SELECT[segment],MSBFIRST);
+  sbi(PORTD,LATCH_DIO);
+}
+
+void writeCharacter(char character) {
+  if (character >= 'A' && character <= 'Z') { 
+    uint8_t segmentIndex = 2; 
+    writeCharToSegment(segmentIndex, character );}}
+
+void writeCharacterAndWait(char character, int delay) {
+  if (character >= 'A' && character <= 'Z') {
+    uint8_t segmentIndex = 3; 
+    for (int i = 0; i < delay / 20; i++) {
+      writeCharToSegment(segmentIndex, character);
+      _delay_ms(1000);
+  }
+}
+}
