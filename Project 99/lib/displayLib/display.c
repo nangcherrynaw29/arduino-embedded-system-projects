@@ -72,6 +72,18 @@ void writeNumberAndWait(int number, int delay) {
   }
 
 }
+
+///Customized functions for game
+//write the total score on segment(1,2)
+void write2digitsNumber(int number){
+  if(number > 9 && number<100){
+    writeNumberToSegment(1,(number/10));
+    _delay_ms(5);
+    writeNumberToSegment(2,(number%10));
+    _delay_ms(5);
+  }
+  
+}
 const uint8_t CHAR_MAP[] = {
   0x88, // A:  10001000
   0x83, // B:  10000011
@@ -125,3 +137,4 @@ void writeCharacterAndWait(char character, int delay) {
   }
 }
 }
+

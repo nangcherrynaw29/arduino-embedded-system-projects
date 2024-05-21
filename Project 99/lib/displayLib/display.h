@@ -21,3 +21,4 @@ void writeNumberAndWait(int number, int delay);
 void writeCharToSegment(uint8_t segment, char character);
 void writeCharacter(char character) ;
 void writeCharacterAndWait(char character, int delay);
+void write2digitsNumber(int number);
