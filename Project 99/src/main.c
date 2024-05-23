@@ -5,142 +5,170 @@
 #include <avr/interrupt.h>
 #include <display.h>
 #include <stdbool.h>
+#include <buzzerLib.h>
+#define CONGRATSSOUND 392
+#define ERRORSOUND 277.18
 
 #define BUTTON_DDR DDRC
-#define BUTTON1 PC0
-#define BUTTON2 PC1 
+#define BUTTON1 PC1
+#define BUTTON2 PC2
 #define BUTTON_PORT PORTC
 #define BUTTON_PIN PINC
 
+const int SOUNDDURATION = 500; // Duration for sound effects
+const int sound_delay = 100; // Delay between sound effects
+
 volatile int playerScore = 0;
 volatile int computerScore = 0;
-volatile int isPlayerTurn = 1; // when computer plays, it will be 0 
+volatile bool isPlayerTurn = true; // true: player, false: computer
 volatile int diceValue;
 char player_p = 'P';
 char computer_C = 'C';
 volatile bool gameActive = true;
-volatile bool diceRolled = false;
-volatile bool switchTurn = false;
+volatile bool diceRolled = false; // Flag for dice roll completion
+volatile bool button1Pressed = false; // Flag for debouncing Button 1
+volatile bool button2Pressed = false; // Flag for debouncing Button 2
+volatile bool waitForNextPress = false; // Flag to wait for next press
 
-
-// Functions
-void rollDice() {
+void rollDice() 
+{
     diceValue = rand() % 6 + 1;
     printf("The number on the dice is %d\n", diceValue);
     writeNumberToSegment(0, diceValue);
-    _delay_ms(1000);
+    _delay_ms(2000);
 }
 
-void dealingWithScores( int  score) {
-        if (isPlayerTurn==0) { 
-            score = computerScore;
-            if(computerScore<10){
-                        rollDice;
-                        write2digitsNumber(computerScore);
-                        dealingWithScores(computerScore);
-                    }
-                    if(computerScore<=15 && computerScore>= 10){
-                        isPlayerTurn=0;
-                        write2digitsNumber(computerScore);
-                    }
-                    if(computerScore<= 80 ){
-                        playerScore= playerScore-computerScore;
-                    }
-                    if(computerScore==99){
-                         printf("The computer has won, with the score: %d \n", score);
-                    }
-        }
-        
-    else {
-        score =playerScore;
-        write2digitsNumber(playerScore);
-        if(playerScore==99){
-            printf("The player has won, with the score %d \n",playerScore);
-        }
-    
-    }
-    gameActive = false;
+void takeTurns() 
+{
+    isPlayerTurn = !isPlayerTurn;
+    writeCharacterAndWait(isPlayerTurn ? player_p : computer_C, 100);
+    printf("%s turn\n", isPlayerTurn ? "Player" : "Computer");
 }
 
-void setup() {
+void setup() 
+{
     initUSART();
     initDisplay();
     writeCharacterAndWait(player_p, 100);
-    // Configure button pins
-    BUTTON_DDR &= ~(_BV(BUTTON1) | _BV(BUTTON2));          
-    BUTTON_PORT |= (_BV(BUTTON1) | _BV(BUTTON2));         
-    PCICR |= _BV(PCIE1);  
+    BUTTON_DDR &= ~(_BV(BUTTON1) | _BV(BUTTON2));
+    BUTTON_PORT |= (_BV(BUTTON1) | _BV(BUTTON2));
+    PCICR |= _BV(PCIE1);
     PCMSK1 |= (_BV(BUTTON1) | _BV(BUTTON2));
-    sei();  
-
-
+    sei();
 }
-void takeTurns(){
-         if(switchTurn==true) {
-            if (isPlayerTurn) {
-                isPlayerTurn = 0; //if the current player is player, make it computer oponent. 
-                 writeCharacterAndWait(computer_C, 100);
-                 printf("Now computer is gonna play.\n");
-               
-                }
-             else {
-                isPlayerTurn = 1;
-                 writeCharacterAndWait(player_p, 100);
-                 printf("Now player is gonna play.\n");
-                
-                }
-        }
 
+ISR(PCINT1_vect)
+{
+    if (bit_is_clear(BUTTON_PIN, BUTTON1)) 
+    {
+        _delay_ms(100);
+        if (bit_is_clear(BUTTON_PIN, BUTTON1)) 
+        {
+            button1Pressed = true;
+        }
     }
 
-int main() {
+    if (bit_is_clear(BUTTON_PIN, BUTTON2))
+     {
+        _delay_ms(100);
+        if (bit_is_clear(BUTTON_PIN, BUTTON2))
+         {
+            button2Pressed = true;
+        }
+    }
+}
+
+
+
+void dealingWithScores(int score) 
+{
+    if (isPlayerTurn)
+     {
+        if (score == 1) 
+        {
+            playerScore = 0;
+            playTone(ERRORSOUND, SOUNDDURATION);
+            _delay_ms(1000); 
+            write2digitsNumber(playerScore);
+            printf("SORRY! YOUR SCORE JUST TURNED BACK TO %d.\n ",playerScore);
+        } 
+        else 
+        {
+            playerScore += score;
+            write2digitsNumber(playerScore);
+            printf("current total player score is %d \n", playerScore);
+            if (playerScore == 99) {
+                printf("The player has won, with the score %d \n", playerScore);
+                playTone(CONGRATSSOUND, SOUNDDURATION);
+                _delay_ms( 1000); 
+                gameActive = false;
+            }
+        }
+    }
+     else 
+     {
+        if (score == 1)
+         {
+            computerScore = 0;
+            playTone(ERRORSOUND, SOUNDDURATION);
+            _delay_ms(1000); 
+            write2digitsNumber(computerScore);
+            printf("SORRY! COMPUTER SCORE JUST TURNED BACK TO %d.\n ",computerScore);
+        } 
+        else 
+        {
+            computerScore += score;
+            write2digitsNumber(computerScore);
+            printf("current total computer score is %d \n", computerScore);
+            if (computerScore == 15)
+             {
+                waitForNextPress = true;
+                button2Pressed = false;
+            }
+            if (computerScore == 99) 
+            {
+                printf("The computer has won, with the score: %d \n", computerScore);
+                playTone(CONGRATSSOUND, SOUNDDURATION);
+                _delay_ms(1000); 
+                gameActive = false;
+            }
+        }
+    }
+    _delay_ms( 1000); 
+}
+//////////////////////MAIN/////////////////////////////////
+int main()
+ {
     setup();
-    // Main loop
-    while (gameActive) {
-        if (diceRolled==true) {
-            if(diceValue==1){
-                if(isPlayerTurn==1){
-                     playerScore=0;
-                }
-                else{
-                    computerScore=0;
-                }
+    while (gameActive) 
+    {
+        if (button1Pressed) 
+        {
+            if (!diceRolled) 
+            {
+                rollDice();
+                diceRolled = true;
+                dealingWithScores(diceValue);
+                waitForNextPress = true;
+                button1Pressed = false;
             }
-            else {
-                if(isPlayerTurn==1){
-                    playerScore+= diceValue;
-                    write2digitsNumber(playerScore);
-                    dealingWithScores(playerScore);
-                }
-                else{
-                    computerScore+= diceValue;
-                    write2digitsNumber(computerScore);
-                    dealingWithScores(computerScore);
-                }
+             else 
+            {
+                waitForNextPress = false;
+                diceRolled = false;
             }
         }
-
-    }
- 
-}
-
-// Interrupt Service Routine with debouncing
-ISR(PCINT1_vect) {
-    if (bit_is_clear(BUTTON_PIN, BUTTON1)) {
+        if (button2Pressed) 
+        {
+            takeTurns();
+           // waitForNextPress=true; //to test
+           //when the button 2 is pressed , automatically roll the dice. 
             rollDice();
-            diceRolled = true;
-            printf("Button 1 pressed.\n");
+            dealingWithScores(diceValue);
+            waitForNextPress = true;
+            button2Pressed = false;
         }
-    
-    if (bit_is_clear(BUTTON_PIN, BUTTON2)) {
-       
-            switchTurn = true;
-            printf("Button 2 pressed.\n");
-        }
-    }
 
-
-
-
-
-
+   }
+    return 0;
+}

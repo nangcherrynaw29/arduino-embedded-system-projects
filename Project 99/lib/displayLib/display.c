@@ -76,11 +76,15 @@ void writeNumberAndWait(int number, int delay) {
 ///Customized functions for game
 //write the total score on segment(1,2)
 void write2digitsNumber(int number){
+  if(number<10){
+    writeNumberToSegment(3,number);
+    _delay_ms(100);
+  }
   if(number > 9 && number<100){
-    writeNumberToSegment(1,(number/10));
-    _delay_ms(5);
-    writeNumberToSegment(2,(number%10));
-    _delay_ms(5);
+    writeNumberToSegment(2,(number/10));
+    _delay_ms(1000);
+    writeNumberToSegment(3,(number%10));
+    _delay_ms(100);
   }
   
 }
@@ -133,7 +137,7 @@ void writeCharacterAndWait(char character, int delay) {
     for (int i = 0; i < delay / 20; i++) {
       writeCharToSegment(segmentIndex, character);
     
-      _delay_ms(1000);
+      _delay_ms(100);
   }
 }
 }

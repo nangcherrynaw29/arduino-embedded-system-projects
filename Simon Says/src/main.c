@@ -1,0 +1,8 @@
+#define LED_PORT PORTB
+#define BUTTON_PORT PORTC
+#define BUTTON_PIN PINC
+#define LED_DDR DDRB
+#define BUTTON_DDR DDRC
+#define BUTTON1 PC1
+#define LED1 PB2
+
