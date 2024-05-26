@@ -80,11 +80,18 @@ void write2digitsNumber(int number){
     writeNumberToSegment(3,number);
     _delay_ms(100);
   }
+  
   if(number > 9 && number<100){
+  for (int i = 0; i < 1000; i++)
+  {
     writeNumberToSegment(2,(number/10));
-    _delay_ms(1000);
+    // _delay_ms(1);
     writeNumberToSegment(3,(number%10));
-    _delay_ms(100);
+    
+  }
+  
+    
+  
   }
   
 }

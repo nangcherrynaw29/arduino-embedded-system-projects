@@ -7,6 +7,8 @@
 #include <stdbool.h>
 #include <buzzerLib.h>
 #include <ledLibrary.h>
+#include <potentiometer.h>
+
 #define CONGRATSSOUND 392
 #define ERRORSOUND 277.18
 
@@ -40,6 +42,16 @@ volatile bool waitForNextPress = false; // Flag to wait for next press
 void setup() {
     initUSART();
     initDisplay();
+    printf("Use potentiometer first\n");
+    _delay_ms(3000);
+    initADC();
+    
+    ADCSRA |= ( 1 << ADSC );    //Start the analog --> digital conversion
+        loop_until_bit_is_clear( ADCSRA, ADSC );    //Wait until the conversion is completed
+        uint16_t value = ADC;   //Read the result
+       // printf( "Value: %d\n", value );
+        srand(value);
+   
     writeCharacterAndWait(player_p, 100);
 
     BUTTON_DDR &= ~(_BV(BUTTON1) | _BV(BUTTON2 | _BV(BUTTON3)));
@@ -50,16 +62,33 @@ void setup() {
 }
 
 void rollDice() {
-    diceValue = rand() % 6 + 1;
+    
+    diceValue = rand() % 6 + 1 ;
     printf("The number on the dice is %d\n", diceValue);
     writeNumberToSegment(0, diceValue);
-    _delay_ms(2000);
+    _delay_ms(1500);
 }
 
 void takeTurns() {
     isPlayerTurn = !isPlayerTurn;
     writeCharacterAndWait(isPlayerTurn ? player_p : computer_C, 100);
     printf("%s turn\n", isPlayerTurn ? "Player" : "Computer");
+}
+void winningMoment(){
+    if(gameActive==false){
+        enableAllLeds();
+        while(1){
+            lightUpAllLeds();
+            _delay_ms(1000);
+            lightDownAllLeds();
+            writeCharToSegment(1,'E');
+            writeCharToSegment(2,'N');
+            writeCharToSegment(3,'D');
+
+        }
+       
+        
+    }
 }
 
 void zeroChecker(int zeros){
@@ -70,6 +99,7 @@ void zeroChecker(int zeros){
         if(pZeroCounter==5){
         printf("Dear player,You are dead now.\n");
         gameActive=false;
+         winningMoment();
         }
     }
     ///AI turn
@@ -81,6 +111,7 @@ void zeroChecker(int zeros){
         if( pZeroCounter==5){
         printf("Dear AI,You are dead now.\n");
         gameActive=false;
+        winningMoment();
         }
     }
     
@@ -107,21 +138,7 @@ ISR(PCINT1_vect) {
         }
     }
 }
-void winningMoment(){
-    if(gameActive==true){
-        enableAllLeds();
-        while(1){
-            lightUpAllLeds();
-            lightDownAllLeds();
-            writeCharToSegment(1,'E');
-            writeCharToSegment(2,'N');
-            writeCharToSegment(3,'D');
 
-        }
-       
-        
-    }
-}
 
 
 void dealingWithScores(int score) {
@@ -150,6 +167,7 @@ void dealingWithScores(int score) {
                   disableBuzzer();
                
                 gameActive = false;
+                 winningMoment();
             }
         }
     } else {
@@ -211,18 +229,20 @@ void dealingWithScores(int score) {
                   disableBuzzer();
                
                 gameActive = false;
+                 winningMoment();
             }
         }
     }
     _delay_ms(1000);
 }
+
 void subtractingScores(){
   computerScore= computerScore-playerScore;
   if(computerScore<0){
     computerScore=0;
      printf("Opps! The AI has to start again from  %d \n",computerScore);
     cZeroCounter++;
-    printf(" Player's Zero counter : %d\n",cZeroCounter);
+    printf(" AI's Zero counter : %d\n",cZeroCounter);
     zeroChecker(computerScore);
   }
   else{
