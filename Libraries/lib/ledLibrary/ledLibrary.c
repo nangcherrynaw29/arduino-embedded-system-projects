@@ -10,6 +10,7 @@ void enableLed ( int lednumber ) //C has no classes; functions can be included d
     DDRB |= ( 1 << ( PB2 + lednumber ));    //Check the tutorial "Writing to a Pin". We know from the documentation on
                                             //the multifunctional shield that the LEDs start at PB2
 }
+
 void enableMultipleLeds(uint8_t leds) {
     for (int i = 0; i < NUMBER_OF_LEDS; i++) {
         if (leds & (1 << i)) {

@@ -64,6 +64,7 @@ void writeNumberAndWait(int number, int delay) {
         writeNumberToSegment(3, units);
         _delay_ms(5);
     }
+   // writeCharToSegment(3,' ');
 }
 
 void write4NumberAndWait(int number, int delay) {
@@ -106,7 +107,8 @@ const uint8_t CHAR_MAP[] = {
     0xD5, // W:  11010101 
     0x9B, // X:  10011011 
     0x91, // Y:  10010001
-    0xA4  // Z:  10100100 
+    0xA4,  // Z:  10100100 
+    0xFF //' '
 };
 
 void writeCharToSegment(uint8_t segment, char character) {
@@ -140,3 +142,5 @@ void blankSegment(uint8_t segment) {
     shift(SEGMENT_SELECT[segment], MSBFIRST);
     sbi(PORTD, LATCH_DIO);
 }
+
+

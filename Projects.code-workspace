@@ -102,6 +102,18 @@
 		{
 			"name": "Simon Says",
 			"path": "Simon Says"
+		},
+		{
+			"name": "pointers 2.5.2",
+			"path": "pointers 2.5.2"
+		},
+		{
+			"name": "Project - Morse Trainer",
+			"path": "Project - Morse Trainer"
+		},
+		{
+			"name": "4.4.1_Dynamic Structures",
+			"path": "4.4.1_Dynamic Structures"
 		}
 	],
 	"settings": {
