@@ -7,7 +7,7 @@
 #include <buzzerLib.h>
 #include <ledLibrary.h>
 #include <usart.h>
-
+#include <potentiometer.h>
 #define CONGRATSSOUND 392
 #define ERRORSOUND 277.18
 #define BUTTON_DDR DDRC
@@ -146,9 +146,17 @@ void displayTurnIndicator(bool isPlayerTurn) {
 void setup() {
     initDisplay();
     initUSART();
+    initADC();
     printf("Use potentiometer first\n");
     _delay_ms(defaultDelay * 2);
-    
+    ADCSRA |= (1 << ADSC); // Start the analog --> digital conversion
+    loop_until_bit_is_clear(ADCSRA, ADSC); // Wait until the conversion is completed
+    uint16_t value = ADC; // Read the result
+    srand(value);
+   
+    isPlayerTurn = rand() % 2 == 0; // 50% chance for player to start
+    displayTurnIndicator(isPlayerTurn);
+
     BUTTON_DDR &= ~(_BV(BUTTON1) | _BV(BUTTON2) | _BV(BUTTON3));
     BUTTON_PORT |= (_BV(BUTTON1) | _BV(BUTTON2) | _BV(BUTTON3));
     PCICR |= _BV(PCIE1);
