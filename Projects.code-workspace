@@ -118,6 +118,14 @@
 		{
 			"name": "Project-MorseTrainer Interupts",
 			"path": "Project-MorseTrainer Interupts"
+		},
+		{
+			"name": "Writing lines",
+			"path": "Writing lines"
+		},
+		{
+			"name": "Nim",
+			"path": "Nim"
 		}
 	],
 	"settings": {
