@@ -34,6 +34,7 @@ volatile int displayScore = 0; // Variable to hold the score displayed on the sc
 volatile bool decrementPlayerScore = false;
 volatile bool decrementComputerScore = false;
 volatile bool ledState = false;
+volatile int flashCount = 0;
 
 typedef struct {
     bool isPlayerTurn;
@@ -48,8 +49,15 @@ int turnCount = 0; // keep track of the number of turns
 
 
 void subtractScoreFromOpponent() {
-    if (computerScore > 0) {
+    if (computerScore > 0 ) {
         targetScore = computerScore-playerScore;
+         if(targetScore<0){
+            targetScore=0;
+         }
+         else{
+            targetScore=targetScore;
+         }
+       
         displayScore = computerScore;
         decrementComputerScore = true; // Enable decrement flag for the opponent
         TIMSK1 |= (1 << OCIE1A); // Enable timer interrupt to start decrementing
@@ -59,28 +67,26 @@ void subtractScoreFromOpponent() {
 void subtractScoreFromPlayer() {
     if (playerScore > 0) {
         targetScore = playerScore-computerScore;
+        if(targetScore<0){
+            targetScore=0;
+         }
+         else{
+            targetScore=targetScore;
+         }
         displayScore = playerScore;
         decrementPlayerScore = true; // Enable decrement flag for the player
         TIMSK1 |= (1 << OCIE1A); // Enable timer interrupt to start decrementing
     }
 }
-void flashingLeds(){
 
-    if (ledState) {
-        lightUpAllLeds();
-    } else {
-        lightDownAllLeds();
-    }
-    ledState = !ledState;
-    _delay_ms(defaultDelay / 2);
-}
 
 ISR(TIMER1_COMPA_vect) {
+
     // Decrement score gradually every 375ms until target score is reached
     if (decrementComputerScore) {
         if (displayScore > targetScore) {
             displayScore--; // Decrement display score
-            flashingLeds();
+           
             writeNumberAndWait(displayScore, defaultDelay);
         } else {
             decrementComputerScore = false; // Stop decrementing when target score is reached
@@ -92,7 +98,7 @@ ISR(TIMER1_COMPA_vect) {
     if (decrementPlayerScore) {
         if (displayScore > targetScore) {
             displayScore--; // Decrement display score
-            flashingLeds();
+            
             writeNumberAndWait(displayScore, defaultDelay);
         } else {
             decrementPlayerScore = false; // Stop decrementing when target score is reached
@@ -193,6 +199,25 @@ void logTurn(int score, bool subtractOpponent) {
     gameProgress[turnCount++] = turn;
     // Implement the logic to handle score here
 }
+void endingMoment(){
+    while(!gameActive){
+    
+        writeCharToSegment(1, 'E');
+        _delay_ms(1);
+        writeCharToSegment(2, 'N');
+        _delay_ms(1);
+        writeCharToSegment(3, 'D');
+        _delay_ms(1); // Adjust the delay for flicker speed
+    }
+       enableAllLeds();
+       lightUpAllLeds();
+       _delay_ms(1000);
+       lightDownAllLeds();
+       _delay_ms(1000);
+
+    }
+   
+
 
 void handleScore(int score) {
      if (isPlayerTurn) {
@@ -217,6 +242,9 @@ void handleScore(int score) {
                 _delay_ms(defaultDelay);
                 disableBuzzer();
                 gameActive = false;
+                endingMoment();
+                
+                
             }
         }
     } else {
@@ -247,6 +275,8 @@ void handleScore(int score) {
                 _delay_ms(defaultDelay);
                 disableBuzzer();
                 gameActive = false;
+                endingMoment();
+                
             }
         }
     }
@@ -300,10 +330,17 @@ int main() {
                 subtractScoreFromPlayer();
             }
         }
+    
     }
-
-    printf("Game progress log:\n");
+    
     // Implement code to display game progress log here
+         for (int i = 0; i < turnCount; i++) {
+        TurnData* turn = gameProgress[i];
+      
+        free(turn); // Free allocated memory
 
     return 0;
 }
+} 
+
+//as long as the initial score is greater than 0 , scores are reduced no matter what.
