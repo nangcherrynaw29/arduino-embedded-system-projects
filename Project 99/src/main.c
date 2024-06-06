@@ -37,7 +37,17 @@ volatile bool ledState = false;
 volatile int flashCount = 0;
 
 // Declaring functions
+void subtractScoreFromOpponent();
+void subtractScoreFromPlayer();
+void initTimer();
+void displayTurnIndicator(bool isPlayerTurn);
+void setup();
+void rollDice();
+void switchTurn();
 void flashingLeds();
+void logTurn(int score, bool subtractOpponent);
+void endingMoment();
+void handleScore(int score);
 
 typedef struct {
     bool isPlayerTurn;
@@ -188,7 +198,7 @@ void logTurn(int score, bool subtractOpponent) {
         printf("Memory allocation failed\n");
         return;
     }
-    printf("Memory allocated successfully\n");
+ //   printf("Memory allocated successfully\n");
 
     turn->isPlayerTurn = isPlayerTurn;
     turn->rollCount = 1;
