@@ -30,23 +30,24 @@ volatile bool gameActive = true;
 volatile bool button1Pressed = false;
 volatile bool button2Pressed = false;
 volatile bool button3Pressed = false;
-volatile int displayScore = 0; // Variable to hold the score displayed on the screen
+volatile int displayScore = 0; 
 volatile bool decrementPlayerScore = false;
 volatile bool decrementComputerScore = false;
 volatile bool ledState = false;
 volatile int flashCount = 0;
 
+// Declaring functions
+void flashingLeds();
+
 typedef struct {
     bool isPlayerTurn;
     int rollCount;
-    int rollResults[10]; // assuming max 10 rolls per turn for simplicity
+    int rollResults[10]; 
     bool subtractOpponent;
     int newScore;
 } TurnData;
-TurnData* gameProgress[100]; // array to hold pointers to TurnData
-int turnCount = 0; // keep track of the number of turns
-
-
+TurnData* gameProgress[100]; 
+int turnCount = 0; 
 
 void subtractScoreFromOpponent() {
     if (computerScore > 0 ) {
@@ -59,8 +60,8 @@ void subtractScoreFromOpponent() {
          }
        
         displayScore = computerScore;
-        decrementComputerScore = true; // Enable decrement flag for the opponent
-        TIMSK1 |= (1 << OCIE1A); // Enable timer interrupt to start decrementing
+        decrementComputerScore = true; 
+        TIMSK1 |= (1 << OCIE1A);
     }
 }
 
@@ -74,49 +75,44 @@ void subtractScoreFromPlayer() {
             targetScore=targetScore;
          }
         displayScore = playerScore;
-        decrementPlayerScore = true; // Enable decrement flag for the player
-        TIMSK1 |= (1 << OCIE1A); // Enable timer interrupt to start decrementing
+        decrementPlayerScore = true; 
+        TIMSK1 |= (1 << OCIE1A); 
     }
 }
 
 
 ISR(TIMER1_COMPA_vect) {
 
-    // Decrement score gradually every 375ms until target score is reached
     if (decrementComputerScore) {
         if (displayScore > targetScore) {
-            displayScore--; // Decrement display score
-           
+            displayScore--;
+            flashingLeds();
             writeNumberAndWait(displayScore, defaultDelay);
         } else {
-            decrementComputerScore = false; // Stop decrementing when target score is reached
-            TIMSK1 &= ~(1 << OCIE1A); // Disable Timer1 interrupt
-            computerScore = targetScore; // Update computer score to match target score
+            decrementComputerScore = false; 
+            TIMSK1 &= ~(1 << OCIE1A); 
+            computerScore = targetScore;
         }
     }
-
     if (decrementPlayerScore) {
         if (displayScore > targetScore) {
-            displayScore--; // Decrement display score
-            
+            displayScore--; 
+            flashingLeds();
             writeNumberAndWait(displayScore, defaultDelay);
         } else {
-            decrementPlayerScore = false; // Stop decrementing when target score is reached
-            TIMSK1 &= ~(1 << OCIE1A); // Disable Timer1 interrupt
-            playerScore = targetScore; // Update player score to match target score
+            decrementPlayerScore = false; 
+            TIMSK1 &= ~(1 << OCIE1A); 
+            playerScore = targetScore; 
         }
     }
 }
 
 void initTimer() {
-    // Configure Timer1 for 375ms intervals
-    TCCR1B |= (1 << WGM12); // CTC mode
-    TCCR1B |= (1 << CS12) | (1 << CS10); // Prescaler 1024
+    TCCR1B |= (1 << WGM12); 
+    TCCR1B |= (1 << CS12) | (1 << CS10); 
     OCR1A = 5859; // (16MHz / (1024 * 2.666)) - 1
-    TIMSK1 |= (1 << OCIE1A); // Enable Timer1 compare interrupt
+    TIMSK1 |= (1 << OCIE1A); 
 }
-
-
 
 ISR(PCINT1_vect) {
     if (bit_is_clear(BUTTON_PIN, BUTTON1)) {
@@ -153,6 +149,7 @@ void setup() {
     initDisplay();
     initUSART();
     initADC();
+    initLeds();
     printf("Use potentiometer first\n");
     _delay_ms(defaultDelay * 2);
     ADCSRA |= (1 << ADSC); // Start the analog --> digital conversion
@@ -160,7 +157,7 @@ void setup() {
     uint16_t value = ADC; // Read the result
     srand(value);
    
-    isPlayerTurn = rand() % 2 == 0; // 50% chance for player to start
+    isPlayerTurn = rand() % 2 == 0; 
     displayTurnIndicator(isPlayerTurn);
 
     BUTTON_DDR &= ~(_BV(BUTTON1) | _BV(BUTTON2) | _BV(BUTTON3));
@@ -172,7 +169,7 @@ void setup() {
 }
 
 void rollDice() {
-    diceValue = rand() % 6 + 2;
+    diceValue = rand() % 6 + 1;
     printf("The number on the dice is %d\n", diceValue);
     writeNumberToSegment(0, diceValue);
     _delay_ms(defaultDelay);
@@ -185,20 +182,30 @@ void switchTurn() {
 }
 
 void logTurn(int score, bool subtractOpponent) {
-    // Implement the logic to track game progress here
+   
       TurnData* turn = (TurnData*)malloc(sizeof(TurnData));
     if (turn == NULL) {
         printf("Memory allocation failed\n");
         return;
     }
+    printf("Memory allocated successfully\n");
+
     turn->isPlayerTurn = isPlayerTurn;
     turn->rollCount = 1;
     turn->rollResults[0] = score;
     turn->subtractOpponent = subtractOpponent;
     turn->newScore = isPlayerTurn ? playerScore : computerScore;
     gameProgress[turnCount++] = turn;
-    // Implement the logic to handle score here
+   
 }
+void flashingLeds(){
+    
+    lightUpAllLeds();
+     _delay_ms(100);
+    lightDownAllLeds();
+    _delay_ms(100);
+}
+
 void endingMoment(){
     while(!gameActive){
     
@@ -207,18 +214,14 @@ void endingMoment(){
         writeCharToSegment(2, 'N');
         _delay_ms(1);
         writeCharToSegment(3, 'D');
-        _delay_ms(1); // Adjust the delay for flicker speed
-    }
-       enableAllLeds();
-       lightUpAllLeds();
-       _delay_ms(1000);
-       lightDownAllLeds();
-       _delay_ms(1000);
+        _delay_ms(1); 
 
+        lightUpAllLeds();
+        _delay_ms(500);
+        lightDownAllLeds();
     }
+}
    
-
-
 void handleScore(int score) {
      if (isPlayerTurn) {
         if (score == 1) {
@@ -234,7 +237,7 @@ void handleScore(int score) {
             playerScore += score;
             writeNumberAndWait(playerScore, defaultDelay);
             printf("Current total player score is %d \n", playerScore);
-            logTurn(score, false);
+            logTurn(playerScore, false);
             if (playerScore >= 99) {
                 printf("The player has won");
                 enableBuzzer();
@@ -243,11 +246,11 @@ void handleScore(int score) {
                 disableBuzzer();
                 gameActive = false;
                 endingMoment();
-                
-                
+            
             }
         }
-    } else {
+    } 
+    else {
         if (score == 1) {
             enableBuzzer();
             playTone(ERRORSOUND, SOUNDDURATION);
@@ -256,17 +259,21 @@ void handleScore(int score) {
             computerScore = 0;
             writeNumberAndWait(computerScore, defaultDelay);
             printf("SORRY! AI SCORE JUST TURNED BACK TO %d again.\n", computerScore);
+            
             switchTurn();
+
         } else {
             computerScore += score;
             writeNumberAndWait(computerScore, defaultDelay);
             printf("Current total computer score is %d \n", computerScore);
-            logTurn(score, false);
+            logTurn(computerScore, false);
             if (computerScore % 10 == 5 || computerScore % 10 == 0) {
                 printf("Mr.AI is thinking..Gimme a sec!\n");
                 _delay_ms(defaultDelay);
                 printf("Mr.AI decided to subtract!\n");
                 subtractScoreFromPlayer();
+                logTurn(computerScore, true);
+                
             }
             if (computerScore >= 99) {
                 printf("The computer has won");
@@ -280,7 +287,6 @@ void handleScore(int score) {
             }
         }
     }
-
 }
 
 void computerTurn() {
@@ -299,6 +305,7 @@ void computerTurn() {
 int main() {
     setup();
     while (gameActive) {
+         
         if (button1Pressed) {
             button1Pressed = false;
             if (isPlayerTurn) {
@@ -325,22 +332,19 @@ int main() {
             if (isPlayerTurn) {
                 printf("Player ends turn, decides to subtract opponent's score.\n");
                 subtractScoreFromOpponent();
+                logTurn(playerScore, true);
+                
             } else {
-                printf("Computer ends turn, decides to subtract player's score.\n");
-                subtractScoreFromPlayer();
+                printf("Computer is not allowed to substract by pressing this button 3.\n");
+                
             }
         }
     
     }
-    
-    // Implement code to display game progress log here
-         for (int i = 0; i < turnCount; i++) {
+        for (int i = 0; i < turnCount; i++) {
         TurnData* turn = gameProgress[i];
-      
         free(turn); // Free allocated memory
-
+    
+    }
     return 0;
-}
 } 
-
-//as long as the initial score is greater than 0 , scores are reduced no matter what.

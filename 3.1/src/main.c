@@ -7,7 +7,7 @@ int main(void) {
 
     int number = 1234;  // Start with the number 1234
 
-    while (1) {  // Infinite loop to keep the display updating
+    while (31) {  // Infinite loop to keep the display updating
         // Display the current number
         writeNumber(number);
 

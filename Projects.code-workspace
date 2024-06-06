@@ -32,10 +32,6 @@
 			"path": "Interupts"
 		},
 		{
-			"name": "ButtonLabraries",
-			"path": "ButtonLabraries"
-		},
-		{
 			"name": "PointerSample",
 			"path": "PointerSample"
 		},
@@ -60,10 +56,6 @@
 			"path": "3.1"
 		},
 		{
-			"name": "3.02",
-			"path": "3.02"
-		},
-		{
 			"name": "StructCarDemo",
 			"path": "StructCarDemo"
 		},
@@ -74,10 +66,6 @@
 		{
 			"name": "Timer",
 			"path": "Timer"
-		},
-		{
-			"name": "Synthesizer",
-			"path": "Synthesizer"
 		},
 		{
 			"name": "Read_Input_From_Buttons_With_Macros",

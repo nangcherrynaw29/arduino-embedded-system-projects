@@ -1,20 +1,43 @@
-#include <util/delay.h>
+
+#ifndef LED_H
+#define LED_H
+
 #include <avr/io.h>
-#define __DELAY_BACKWARD_COMPATIBLE__  
-#include <util/delay.h> 
-void enableLed ( int lednumber );
+#include <stdint.h>
+
+// Define the pins where LEDs are connected
+#define LED0_PIN PB2 // Pin 10
+#define LED1_PIN PB3 // Pin 11
+#define LED2_PIN PB4 // Pin 12
+#define LED3_PIN PB5 // Pin 13
+
+#define NUMBER_OF_LEDS 4
+#define LED_DDR DDRB
+#define LED_PORT PORTB
+
+// Function Prototypes
+
+// Initialization and Single LED Control:
+void initLeds(void);
+void enableOneLed(int ledNumber);
+void lightUpOneLed(int ledNumber);
+void lightDownOneLed(int ledNumber);
+void lightToggleOneLed(int ledNumber);
+
+// Multiple LEDs Control:
 void enableMultipleLeds(uint8_t leds);
-void enableAllLeds ();
-void enableOneLed(int ledNo);
-void lightUpLed ( int lednumber );
-void lightDownLed ( int lednumber );
-void lightUpMultipleLeds(uint8_t leds) ;
-void lightDownMultipleLeds(uint8_t leds) ;
-void lightUpAllLeds ();
-void lightDownAllLeds ();
-void lightToggleOneLed(int led);
-void dimLed(int lednumber, int percentage, int duration);
-void dimAllLed( int percentage, int duration);
-void fadeInLed (int led, int duration);
-void fadeOutLed (int led, int duration);
-void randomLedLightsUp();
+void lightUpMultipleLeds(uint8_t leds);
+void lightDownMultipleLeds(uint8_t leds);
+
+// All LEDs Control:
+void enableAllLeds(void);
+void lightUpAllLeds(void);
+void lightDownAllLeds(void);
+void lightToggleAllLeds(void);
+
+// LED Dimming
+void dimLed(int ledNumber, int percentage, int duration);
+void fadeInLed(int ledNumber, int duration);
+void fadeOutLed(int ledNumber, int duration);
+
+#endif // LED_H
